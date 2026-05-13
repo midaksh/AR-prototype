@@ -1,5 +1,5 @@
 {
-  "name": "zappar-threejs-webpack-bootstrap",
+  "name": "ar-prototype",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.138.0",
+    "copy-webpack-plugin": "^11.0.0",
     "css-loader": "^6.7.1",
     "file-loader": "^6.2.0",
     "html-loader": "^3.1.0",

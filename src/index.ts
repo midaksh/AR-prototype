@@ -1,12 +1,18 @@
 import * as THREE from "three";
 import * as ZapparThree from "@zappar/zappar-threejs";
+import { loadAvocadoAnchor } from "./content/loadAvocadoAnchor";
 import "./style.css";
 
 // Setup ThreeJS in the usual way
-const renderer = new THREE.WebGLRenderer();
+const renderer = new THREE.WebGLRenderer({ antialias: true });
 document.body.appendChild(renderer.domElement);
 
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.physicallyCorrectLights = true;
+
 window.addEventListener("resize", () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
@@ -23,6 +29,16 @@ ZapparThree.glContextSet(renderer.getContext());
 const scene = new THREE.Scene();
 scene.background = camera.backgroundTexture;
 
+// Lights for PBR materials on the glTF
+const ambient = new THREE.AmbientLight(0xffffff, 0.45);
+scene.add(ambient);
+const key = new THREE.DirectionalLight(0xffffff, 0.9);
+key.position.set(2, 4, 3);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xd4e6ff, 0.4);
+fill.position.set(-3, 2, -2);
+scene.add(fill);
+
 // Request the necessary permission from the user
 ZapparThree.permissionRequestUI().then((granted) => {
     if (granted) camera.start();
@@ -34,15 +50,17 @@ const tracker = new ZapparThree.InstantWorldTracker();
 const trackerGroup = new ZapparThree.InstantWorldAnchorGroup(camera, tracker);
 scene.add(trackerGroup);
 
-// Add some content
-const box = new THREE.Mesh(
-    new THREE.BoxBufferGeometry(),
-    new THREE.MeshBasicMaterial()
-);
-
-box.position.y = 0.5;
-
-trackerGroup.add(box);
+loadAvocadoAnchor({
+    // Largest side of the model in scene units (~meters); raise to make it bigger (e.g. 1.2–1.5).
+    targetSize: 1.25,
+    y: -0.4,
+})
+    .then((model) => {
+        trackerGroup.add(model);
+    })
+    .catch((err) => {
+        console.error("Failed to load Avocado glTF:", err);
+    });
 
 let hasPlaced = false;
 const placementUI = document.getElementById("zappar-placement-ui") || document.createElement("div");
